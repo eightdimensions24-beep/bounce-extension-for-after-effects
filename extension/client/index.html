@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BouncExPro PRO</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="header-dot"></div>
+        <h1 class="header-title">BouncExPro PRO</h1>
+      </div>
+      <span class="header-version">v2.1</span>
+    </header>
+
+    <!-- Live Preview -->
+    <section class="preview-section">
+      <div class="preview-header">
+        <div class="preview-label">
+          <span class="live-dot"></span>
+          <span>Live Preview</span>
+        </div>
+        <div class="preview-controls">
+          <span id="modeLabel" class="mode-label">⚡ Velocity</span>
+          <button id="restartBtn" class="icon-btn" title="Restart">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+            </svg>
+          </button>
+          <button id="playPauseBtn" class="icon-btn active" title="Play/Pause">
+            <svg id="pauseIcon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+            </svg>
+            <svg id="playIcon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="canvas-container">
+        <canvas id="previewCanvas"></canvas>
+        <div class="canvas-corners">
+          <div class="corner tl"></div>
+          <div class="corner tr"></div>
+          <div class="corner bl"></div>
+          <div class="corner br"></div>
+        </div>
+      </div>
+      <div class="preview-info">
+        <span>Prop: <b id="propDisplay">Position</b></span>
+        <span class="dot">•</span>
+        <span>Dir: <b id="dirDisplay">In</b></span>
+        <span class="dot" id="posDirDot">•</span>
+        <span id="posDirDisplay"><b>Up</b></span>
+      </div>
+    </section>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button class="tab active" data-tab="auto">Auto</button>
+      <button class="tab" data-tab="manual">Manual</button>
+      <button class="tab" data-tab="other">Other</button>
+    </nav>
+
+    <!-- Tab Panels -->
+    <main class="panels">
+      <!-- AUTO PANEL -->
+      <section id="autoPanel" class="panel active">
+        <!-- Direction -->
+        <div class="control-center">
+          <span class="label-sm">Anim:</span>
+          <div class="radio-group" id="autoDirection">
+            <button class="radio active" data-value="In">In</button>
+            <button class="radio" data-value="Out">Out</button>
+          </div>
+        </div>
+
+        <!-- Easy Ease Checkbox -->
+        <label class="checkbox-row">
+          <input type="checkbox" id="easyEaseChk">
+          <span>Easy Ease + Spring Bounce</span>
+          <span class="help-tip" title="ON: Spring physics (works with graph editor)&#10;OFF: Classic velocity-based bounce">?</span>
+        </label>
+
+        <hr class="separator">
+
+        <!-- Property Select -->
+        <div class="control-row">
+          <span class="label">Prop</span>
+          <select id="propSelect">
+            <option value="Scale">Scale</option>
+            <option value="Position" selected>Position</option>
+            <option value="Rotation">Rotation</option>
+            <option value="Opacity">Opacity</option>
+          </select>
+        </div>
+
+        <!-- Position Controls -->
+        <div id="positionControls" class="prop-controls">
+          <div class="control-row">
+            <span class="label">Dir</span>
+            <select id="posDir">
+              <option value="Up">Up</option>
+              <option value="Down">Down</option>
+              <option value="Left">Left</option>
+              <option value="Right">Right</option>
+            </select>
+          </div>
+          <div class="slider-row">
+            <span class="label">Dist</span>
+            <input type="range" id="posDist" min="10" max="2000" value="300">
+            <input type="number" id="posDistVal" value="300" min="10" max="2000">
+          </div>
+        </div>
+
+        <!-- Scale Controls -->
+        <div id="scaleControls" class="prop-controls" style="display:none">
+          <div class="slider-row">
+            <span class="label">Scl%</span>
+            <input type="range" id="scalePercent" min="0" max="200" value="0">
+            <input type="number" id="scalePercentVal" value="0" min="0" max="200">
+          </div>
+        </div>
+
+        <!-- Rotation Controls -->
+        <div id="rotationControls" class="prop-controls" style="display:none">
+          <div class="control-row">
+            <span class="label">Dir</span>
+            <select id="rotDir">
+              <option value="CW">CW</option>
+              <option value="CCW">CCW</option>
+            </select>
+          </div>
+          <div class="slider-row">
+            <span class="label">Deg</span>
+            <input type="range" id="rotDeg" min="1" max="3600" value="90">
+            <input type="number" id="rotDegVal" value="90" min="1" max="3600">
+          </div>
+          <div class="slider-row">
+            <span class="label">Rnds</span>
+            <input type="range" id="rotRounds" min="0" max="20" value="0">
+            <input type="number" id="rotRoundsVal" value="0" min="0" max="20">
+          </div>
+        </div>
+
+        <!-- Opacity Controls -->
+        <div id="opacityControls" class="prop-controls" style="display:none">
+          <div class="slider-row">
+            <span class="label">Opc%</span>
+            <input type="range" id="opacPercent" min="0" max="100" value="0">
+            <input type="number" id="opacPercentVal" value="0" min="0" max="100">
+          </div>
+        </div>
+
+        <hr class="separator">
+
+        <!-- KF Duration & Stagger -->
+        <div class="slider-row">
+          <span class="label">KF Sec</span>
+          <input type="range" id="kfSec" min="0.2" max="3" step="0.1" value="0.6">
+          <input type="number" id="kfSecVal" value="0.6" step="0.1" min="0.2" max="3">
+        </div>
+        <div class="slider-row">
+          <span class="label">Stagger</span>
+          <input type="range" id="stagger" min="0" max="2" step="0.05" value="0">
+          <input type="number" id="staggerVal" value="0" step="0.05" min="0" max="2">
+        </div>
+
+        <hr class="separator">
+
+        <!-- Presets -->
+        <h3 class="section-title purple">Presets</h3>
+        <div class="preset-grid" id="autoPresets"></div>
+        
+        <!-- APPLY PRESET BUTTON -->
+        <button id="applyPresetBtn" class="apply-btn secondary">
+          <span>▶</span> Apply Preset
+        </button>
+
+        <hr class="separator">
+
+        <!-- Custom -->
+        <h3 class="section-title purple">Custom</h3>
+        <div class="slider-row">
+          <span class="label">Amp</span>
+          <input type="range" id="ampSlider" min="0.01" max="0.5" step="0.001" value="0.06">
+          <input type="number" id="ampVal" value="0.06" step="0.001" min="0.01" max="0.5">
+        </div>
+        <div class="slider-row">
+          <span class="label">Freq</span>
+          <input type="range" id="freqSlider" min="0.1" max="15" step="0.1" value="2">
+          <input type="number" id="freqVal" value="2" step="0.1" min="0.1" max="15">
+        </div>
+        <div class="slider-row">
+          <span class="label">Decay</span>
+          <input type="range" id="decaySlider" min="0.5" max="20" step="0.1" value="5">
+          <input type="number" id="decayVal" value="5" step="0.1" min="0.5" max="20">
+        </div>
+
+        <button id="applyAutoBtn" class="apply-btn">Apply Custom</button>
+        
+        <hr class="separator">
+        
+        <!-- Quick Actions -->
+        <h3 class="section-title gray">Quick Actions</h3>
+        <div class="btn-row">
+          <button id="removeExprBtn" class="btn red">🗑 Remove Expr</button>
+          <button id="resetDefaultsBtn" class="btn">↺ Reset</button>
+        </div>
+      </section>
+
+      <!-- MANUAL PANEL -->
+      <section id="manualPanel" class="panel">
+        <div class="control-center">
+          <span class="label-sm">Anim:</span>
+          <div class="radio-group" id="manualDirection">
+            <button class="radio active" data-value="In">In</button>
+            <button class="radio" data-value="Out">Out</button>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="easyEaseChkManual">
+          <span>Easy Ease + Spring Bounce</span>
+          <span class="help-tip" title="ON: Spring physics&#10;OFF: Velocity-based">?</span>
+        </label>
+
+        <hr class="separator">
+
+        <div class="slider-row">
+          <span class="label">Intensity</span>
+          <input type="range" id="intensitySlider" min="0.1" max="5" step="0.1" value="1">
+          <input type="number" id="intensityVal" value="1" step="0.1" min="0.1" max="5">
+        </div>
+
+        <hr class="separator">
+
+        <h3 class="section-title purple">Presets</h3>
+        <div class="preset-grid" id="manualPresets"></div>
+        
+        <!-- APPLY PRESET BUTTON FOR MANUAL -->
+        <button id="applyPresetManualBtn" class="apply-btn secondary">
+          <span>▶</span> Apply Preset
+        </button>
+
+        <hr class="separator">
+
+        <h3 class="section-title purple">Custom</h3>
+        <div class="slider-row">
+          <span class="label">Amp</span>
+          <input type="range" id="ampSliderM" min="0.01" max="0.5" step="0.001" value="0.06">
+          <input type="number" id="ampValM" value="0.06" step="0.001" min="0.01" max="0.5">
+        </div>
+        <div class="slider-row">
+          <span class="label">Freq</span>
+          <input type="range" id="freqSliderM" min="0.1" max="15" step="0.1" value="2">
+          <input type="number" id="freqValM" value="2" step="0.1" min="0.1" max="15">
+        </div>
+        <div class="slider-row">
+          <span class="label">Decay</span>
+          <input type="range" id="decaySliderM" min="0.5" max="20" step="0.1" value="5">
+          <input type="number" id="decayValM" value="5" step="0.1" min="0.5" max="20">
+        </div>
+
+        <div class="info-box">
+          <p><span class="purple">Manual Mode:</span> Applies bounce to ALL animated properties on selected layer(s). Works with existing keyframes!</p>
+        </div>
+
+        <button id="applyManualBtn" class="apply-btn">Apply Custom</button>
+        
+        <hr class="separator">
+        
+        <!-- Quick Actions -->
+        <h3 class="section-title gray">Quick Actions</h3>
+        <div class="btn-row">
+          <button id="removeExprBtnM" class="btn red">🗑 Remove Expr</button>
+          <button id="randomBounceBtn" class="btn orange">🎲 Random</button>
+        </div>
+      </section>
+
+      <!-- OTHER PANEL -->
+      <section id="otherPanel" class="panel">
+        <h3 class="section-title purple">Expression (Live)</h3>
+        <textarea id="exprBox" placeholder="Expression will appear here..."></textarea>
+        
+        <div class="btn-row">
+          <button id="applyExprBtn" class="btn purple">Apply</button>
+          <button id="readExprBtn" class="btn">Read</button>
+          <button id="copyExprBtn" class="btn">Copy</button>
+        </div>
+
+        <hr class="separator">
+
+        <h3 class="section-title yellow">Load Preset</h3>
+        <div class="btn-row">
+          <select id="loadPresetSelect"></select>
+          <button id="loadPresetBtn" class="btn yellow">Load</button>
+          <button id="applyLoadedBtn" class="btn green">Apply</button>
+        </div>
+        <div class="load-target">
+          <span class="label-sm">To:</span>
+          <button class="radio small active" data-target="auto">Auto</button>
+          <button class="radio small" data-target="manual">Manual</button>
+          <button class="radio small" data-target="save">Save</button>
+        </div>
+        <p id="loadInfo" class="info-text">Select a preset and click Load</p>
+
+        <hr class="separator">
+
+        <h3 class="section-title green">Save Preset</h3>
+        <div class="btn-row">
+          <input type="text" id="savePresetName" placeholder="Preset name" value="My Preset">
+          <button id="savePresetBtn" class="btn green">Save</button>
+        </div>
+        <div class="slider-row">
+          <span class="label">Amp</span>
+          <input type="range" id="saveAmp" min="0.01" max="0.5" step="0.001" value="0.06">
+          <input type="number" id="saveAmpVal" value="0.06" step="0.001">
+        </div>
+        <div class="slider-row">
+          <span class="label">Freq</span>
+          <input type="range" id="saveFreq" min="0.1" max="15" step="0.1" value="2">
+          <input type="number" id="saveFreqVal" value="2" step="0.1">
+        </div>
+        <div class="slider-row">
+          <span class="label">Decay</span>
+          <input type="range" id="saveDecay" min="0.5" max="20" step="0.1" value="5">
+          <input type="number" id="saveDecayVal" value="5" step="0.1">
+        </div>
+
+        <hr class="separator">
+
+        <h3 class="section-title red">Delete Saved</h3>
+        <div class="btn-row">
+          <select id="deletePresetSelect"></select>
+          <button id="deletePresetBtn" class="btn red">Delete</button>
+        </div>
+        
+        <hr class="separator">
+        
+        <h3 class="section-title gray">Utilities</h3>
+        <div class="btn-row">
+          <button id="removeAllExprBtn" class="btn red">🗑 Remove All Expr</button>
+        </div>
+        <div class="btn-row">
+          <button id="applyToAllPropsBtn" class="btn purple">Apply to All Props</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <a href="https://youtube.com/@senseitubeai?si=_ApHk5my9hVZy9G5" target="_blank" class="yt-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21.8 8a2.75 2.75 0 00-1.94-1.94C18.12 5.5 12 5.5 12 5.5s-6.12 0-7.86.56A2.75 2.75 0 002.2 8 29 29 0 001.5 12a29 29 0 00.7 4 2.75 2.75 0 001.94 1.94c1.74.56 7.86.56 7.86.56s6.12 0 7.86-.56a2.75 2.75 0 001.94-1.94 29 29 0 00.7-4 29 29 0 00-.7-4zM9.75 15V9l5.25 3-5.25 3z"/>
+        </svg>
+        Subscribe
+      </a>
+      <span class="credit">Made by Vibhav</span>
+    </footer>
+  </div>
+
+  <script src="lib/CSInterface.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
